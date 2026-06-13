@@ -1,0 +1,652 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>StreamFlix</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;900&display=swap');
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --red: #E50914;
+      --red-hover: #f40612;
+      --bg: #141414;
+      --surface: #1f1f1f;
+      --surface2: #2a2a2a;
+      --text: #e5e5e5;
+      --muted: #808080;
+      --nav-h: 68px;
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* ── NAVBAR ── */
+    nav {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      height: var(--nav-h);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 4%;
+      z-index: 100;
+      transition: background .4s;
+    }
+    nav.scrolled { background: #111; }
+    nav:not(.scrolled) { background: linear-gradient(to bottom, rgba(0,0,0,.85), transparent); }
+
+    .nav-logo {
+      font-size: 1.9rem;
+      font-weight: 900;
+      color: var(--red);
+      letter-spacing: -1px;
+      text-decoration: none;
+      user-select: none;
+    }
+
+    .nav-right {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .search-wrap {
+      display: flex;
+      align-items: center;
+      border: 1px solid transparent;
+      border-radius: 4px;
+      overflow: hidden;
+      transition: border-color .3s, background .3s;
+      background: transparent;
+    }
+    .search-wrap.open {
+      border-color: #fff;
+      background: rgba(0,0,0,.75);
+    }
+    .search-btn {
+      background: none;
+      border: none;
+      color: #fff;
+      cursor: pointer;
+      padding: 6px 8px;
+      display: flex;
+      align-items: center;
+    }
+    #searchInput {
+      background: none;
+      border: none;
+      outline: none;
+      color: #fff;
+      font-size: .9rem;
+      width: 0;
+      padding: 0;
+      transition: width .35s, padding .35s;
+    }
+    #searchInput.open { width: 200px; padding: 6px 8px 6px 0; }
+    #searchInput::placeholder { color: var(--muted); }
+
+    /* ── HERO ── */
+    .hero {
+      position: relative;
+      height: 88vh;
+      min-height: 520px;
+      display: flex;
+      align-items: flex-end;
+      padding: 0 4% 8%;
+      overflow: hidden;
+      margin-bottom: 8px;
+    }
+    .hero-bg {
+      position: absolute;
+      inset: 0;
+      background: url('https://images.unsplash.com/photo-1536440136628-849c177e76a1?w=1400&q=80') center/cover no-repeat;
+    }
+    .hero-bg::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(
+        to right, rgba(20,20,20,.95) 30%, transparent 70%
+      ),
+      linear-gradient(to top, rgba(20,20,20,1) 0%, transparent 40%);
+    }
+    .hero-content {
+      position: relative;
+      z-index: 2;
+      max-width: 480px;
+    }
+    .hero-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--red);
+      color: #fff;
+      font-size: .72rem;
+      font-weight: 700;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      padding: 4px 10px;
+      border-radius: 3px;
+      margin-bottom: 14px;
+    }
+    .hero-title {
+      font-size: clamp(2rem, 5vw, 3.4rem);
+      font-weight: 900;
+      line-height: 1.05;
+      margin-bottom: 14px;
+      text-shadow: 2px 2px 8px rgba(0,0,0,.5);
+    }
+    .hero-meta {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-size: .82rem;
+      color: var(--muted);
+      margin-bottom: 16px;
+    }
+    .hero-meta .match { color: #46d369; font-weight: 700; font-size: .88rem; }
+    .hero-desc {
+      font-size: .92rem;
+      line-height: 1.6;
+      color: #ccc;
+      margin-bottom: 22px;
+      display: -webkit-box;
+      -webkit-line-clamp: 3;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+    .hero-buttons { display: flex; gap: 10px; flex-wrap: wrap; }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 22px;
+      border-radius: 4px;
+      font-size: .95rem;
+      font-weight: 600;
+      cursor: pointer;
+      border: none;
+      transition: opacity .2s, background .2s;
+    }
+    .btn-play { background: #fff; color: #000; }
+    .btn-play:hover { background: rgba(255,255,255,.8); }
+    .btn-info { background: rgba(109,109,110,.6); color: #fff; }
+    .btn-info:hover { background: rgba(109,109,110,.4); }
+
+    /* ── FILTER TABS ── */
+    .filter-section {
+      padding: 0 4% 10px;
+    }
+    .filter-tabs {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .tab {
+      padding: 6px 18px;
+      border-radius: 20px;
+      font-size: .82rem;
+      font-weight: 600;
+      cursor: pointer;
+      border: 1px solid rgba(255,255,255,.25);
+      background: transparent;
+      color: var(--text);
+      transition: all .2s;
+    }
+    .tab:hover { border-color: #fff; }
+    .tab.active { background: #fff; color: #000; border-color: #fff; }
+
+    /* ── ROWS ── */
+    .row { padding: 0 4%; margin-bottom: 40px; }
+    .row-title {
+      font-size: 1.1rem;
+      font-weight: 700;
+      margin-bottom: 14px;
+      color: #e5e5e5;
+    }
+
+    .cards-track {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 8px;
+      scroll-snap-type: x mandatory;
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+    .cards-track::-webkit-scrollbar { display: none; }
+
+    /* ── GRID (for search results) ── */
+    .cards-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
+      gap: 10px;
+    }
+
+    /* ── CARD ── */
+    .card {
+      flex: 0 0 170px;
+      scroll-snap-align: start;
+      border-radius: 5px;
+      overflow: hidden;
+      cursor: pointer;
+      position: relative;
+      transition: transform .3s, z-index 0s .3s;
+    }
+    .card:hover {
+      transform: scale(1.07);
+      z-index: 10;
+      transition: transform .3s, z-index 0s 0s;
+    }
+    .card img {
+      width: 100%;
+      aspect-ratio: 2/3;
+      object-fit: cover;
+      display: block;
+      background: var(--surface2);
+    }
+    .card-overlay {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(to top, rgba(0,0,0,.95) 0%, transparent 55%);
+      opacity: 0;
+      transition: opacity .3s;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      padding: 10px;
+    }
+    .card:hover .card-overlay { opacity: 1; }
+    .card-title { font-size: .78rem; font-weight: 700; margin-bottom: 4px; }
+    .card-meta { font-size: .68rem; color: var(--muted); }
+    .card-genre {
+      font-size: .65rem;
+      background: var(--red);
+      color: #fff;
+      padding: 2px 6px;
+      border-radius: 3px;
+      margin-bottom: 4px;
+      display: inline-block;
+    }
+    .play-icon {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -60%);
+      width: 36px;
+      height: 36px;
+      background: rgba(255,255,255,.9);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      opacity: 0;
+      transition: opacity .3s, transform .3s;
+    }
+    .card:hover .play-icon {
+      opacity: 1;
+      transform: translate(-50%, -50%);
+    }
+    .play-icon svg { margin-left: 2px; }
+
+    /* ── NO RESULTS ── */
+    #noResults {
+      display: none;
+      text-align: center;
+      padding: 60px 20px;
+      color: var(--muted);
+    }
+    #noResults h3 { font-size: 1.4rem; margin-bottom: 8px; color: #fff; }
+
+    /* ── SEARCH RESULTS SECTION ── */
+    #searchSection { display: none; padding: 0 4%; margin-bottom: 40px; }
+    #searchSection .row-title { font-size: 1rem; color: var(--muted); margin-bottom: 16px; }
+
+    /* ── MODAL ── */
+    .modal-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,.75);
+      z-index: 200;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    .modal-overlay.show { display: flex; }
+    .modal {
+      background: #1a1a1a;
+      border-radius: 8px;
+      max-width: 600px;
+      width: 100%;
+      overflow: hidden;
+      position: relative;
+      animation: modalIn .3s ease;
+    }
+    @keyframes modalIn {
+      from { transform: scale(.9); opacity: 0; }
+      to   { transform: scale(1); opacity: 1; }
+    }
+    .modal-banner {
+      width: 100%;
+      aspect-ratio: 16/9;
+      object-fit: cover;
+      display: block;
+    }
+    .modal-banner-overlay {
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 56%;
+      background: linear-gradient(to bottom, transparent 60%, #1a1a1a);
+    }
+    .modal-body { padding: 20px 24px 28px; }
+    .modal-title { font-size: 1.5rem; font-weight: 900; margin-bottom: 6px; }
+    .modal-meta { display: flex; gap: 12px; font-size: .82rem; color: var(--muted); margin-bottom: 14px; }
+    .modal-meta .match { color: #46d369; font-weight: 700; }
+    .modal-desc { font-size: .9rem; line-height: 1.65; color: #ccc; margin-bottom: 18px; }
+    .modal-tags { display: flex; gap: 6px; flex-wrap: wrap; }
+    .modal-tag {
+      font-size: .75rem;
+      border: 1px solid rgba(255,255,255,.3);
+      border-radius: 20px;
+      padding: 3px 12px;
+      color: var(--muted);
+    }
+    .modal-close {
+      position: absolute;
+      top: 12px; right: 12px;
+      background: rgba(0,0,0,.7);
+      border: none;
+      color: #fff;
+      cursor: pointer;
+      border-radius: 50%;
+      width: 32px; height: 32px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1rem;
+      z-index: 10;
+    }
+    .modal-close:hover { background: rgba(255,255,255,.2); }
+    .modal-play {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: #fff;
+      color: #000;
+      border: none;
+      padding: 10px 22px;
+      border-radius: 4px;
+      font-size: .95rem;
+      font-weight: 700;
+      cursor: pointer;
+      margin-bottom: 18px;
+    }
+    .modal-play:hover { background: rgba(255,255,255,.8); }
+
+    footer {
+      padding: 40px 4% 30px;
+      color: var(--muted);
+      font-size: .78rem;
+      line-height: 2;
+    }
+    footer p { margin-bottom: 6px; }
+  </style>
+</head>
+<body>
+
+<!-- NAVBAR -->
+<nav id="navbar">
+  <a class="nav-logo" href="#">STREAMFLIX</a>
+  <div class="nav-right">
+    <div class="search-wrap" id="searchWrap">
+      <button class="search-btn" id="searchToggle" aria-label="Search">
+        <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/>
+        </svg>
+      </button>
+      <input id="searchInput" type="text" placeholder="Titles, genres…" autocomplete="off"/>
+    </div>
+  </div>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-bg"></div>
+  <div class="hero-content">
+    <div class="hero-badge">
+      <svg width="12" height="12" viewBox="0 0 24 24" fill="#fff"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+      #1 in India Today
+    </div>
+    <h1 class="hero-title">Stranger<br>Things</h1>
+    <div class="hero-meta">
+      <span class="match">97% Match</span>
+      <span>2022</span>
+      <span>4 Seasons</span>
+      <span>TV-14</span>
+    </div>
+    <p class="hero-desc">When a young boy vanishes, a small town uncovers a mystery involving secret experiments, terrifying supernatural forces and one strange little girl.</p>
+    <div class="hero-buttons">
+      <button class="btn btn-play">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M5 3l14 9-14 9V3z"/></svg>
+        Play
+      </button>
+      <button class="btn btn-info" onclick="openModal(movies.find(m=>m.title==='Stranger Things'))">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+        More Info
+      </button>
+    </div>
+  </div>
+</section>
+
+<!-- FILTER TABS -->
+<div class="filter-section">
+  <div class="filter-tabs" id="filterTabs">
+    <button class="tab active" data-genre="All">All</button>
+    <button class="tab" data-genre="Action">Action</button>
+    <button class="tab" data-genre="Drama">Drama</button>
+    <button class="tab" data-genre="Comedy">Comedy</button>
+    <button class="tab" data-genre="Sci-Fi">Sci-Fi</button>
+    <button class="tab" data-genre="Horror">Horror</button>
+    <button class="tab" data-genre="Thriller">Thriller</button>
+    <button class="tab" data-genre="Romance">Romance</button>
+  </div>
+</div>
+
+<!-- SEARCH RESULTS -->
+<section id="searchSection">
+  <div class="row-title" id="searchLabel"></div>
+  <div class="cards-grid" id="searchGrid"></div>
+  <div id="noResults">
+    <h3>No results found</h3>
+    <p>Try a different title or genre</p>
+  </div>
+</section>
+
+<!-- ROWS (dynamic) -->
+<div id="rowsContainer"></div>
+
+<!-- MODAL -->
+<div class="modal-overlay" id="modalOverlay" onclick="closeModal(event)">
+  <div class="modal" id="modal">
+    <button class="modal-close" onclick="closeModalDirect()">✕</button>
+    <img class="modal-banner" id="modalBanner" src="" alt=""/>
+    <div class="modal-banner-overlay"></div>
+    <div class="modal-body">
+      <button class="modal-play">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M5 3l14 9-14 9V3z"/></svg>
+        Play
+      </button>
+      <h2 class="modal-title" id="modalTitle"></h2>
+      <div class="modal-meta" id="modalMeta"></div>
+      <p class="modal-desc" id="modalDesc"></p>
+      <div class="modal-tags" id="modalTags"></div>
+    </div>
+  </div>
+</div>
+
+<footer>
+  <p>StreamFlix India &nbsp;·&nbsp; Built with HTML, CSS & JS</p>
+  <p>© 2026 StreamFlix Clone — For Portfolio / Educational Use</p>
+</footer>
+
+<script>
+// ── DATA ──
+const movies = [
+  { id:1,  title:"Stranger Things",    genre:"Sci-Fi",   year:2022, rating:"97%", seasons:"4 Seasons", desc:"When a boy vanishes, a small town uncovers secret experiments, supernatural forces and a strange girl.", tags:["Suspenseful","Nostalgic","Dark"], thumb:"https://images.unsplash.com/photo-1518709268805-4e9042af9f23?w=400&q=70", banner:"https://images.unsplash.com/photo-1536440136628-849c177e76a1?w=800&q=80" },
+  { id:2,  title:"Dark",              genre:"Thriller", year:2020, rating:"96%", seasons:"3 Seasons", desc:"A family saga with a supernatural twist set in a German town where the disappearance of two children exposes the double lives of four families.", tags:["Dark","Mind-bending","Mystery"], thumb:"https://images.unsplash.com/photo-1489987707025-afc232f7ea0f?w=400&q=70", banner:"https://images.unsplash.com/photo-1489987707025-afc232f7ea0f?w=800&q=80" },
+  { id:3,  title:"Money Heist",       genre:"Action",   year:2021, rating:"95%", seasons:"5 Seasons", desc:"A criminal mastermind who goes by 'The Professor' has a plan to pull off the biggest heist in recorded history.", tags:["Heist","Gripping","Intense"], thumb:"https://images.unsplash.com/photo-1605870445919-838d190e8e1b?w=400&q=70", banner:"https://images.unsplash.com/photo-1605870445919-838d190e8e1b?w=800&q=80" },
+  { id:4,  title:"The Crown",         genre:"Drama",    year:2023, rating:"93%", seasons:"6 Seasons", desc:"Follows the political rivalries and romance of Queen Elizabeth II's reign and the events that shaped the second half of the 20th century.", tags:["Regal","Historical","Dramatic"], thumb:"https://images.unsplash.com/photo-1529156069898-49953e39b3ac?w=400&q=70", banner:"https://images.unsplash.com/photo-1529156069898-49953e39b3ac?w=800&q=80" },
+  { id:5,  title:"Squid Game",        genre:"Thriller", year:2021, rating:"99%", seasons:"2 Seasons", desc:"Hundreds of cash-strapped players accept a strange invitation to compete in children's games. Inside, a tempting prize awaits.", tags:["Violent","Shocking","Addictive"], thumb:"https://images.unsplash.com/photo-1635070041078-e363dbe005cb?w=400&q=70", banner:"https://images.unsplash.com/photo-1635070041078-e363dbe005cb?w=800&q=80" },
+  { id:6,  title:"Bridgerton",        genre:"Romance",  year:2023, rating:"88%", seasons:"3 Seasons", desc:"Wealth, lust and betrayal set amongst the lavish riches of Regency-era London as eight close-knit siblings search for love.", tags:["Romantic","Lavish","Steamy"], thumb:"https://images.unsplash.com/photo-1516589091380-5d8e87df6999?w=400&q=70", banner:"https://images.unsplash.com/photo-1516589091380-5d8e87df6999?w=800&q=80" },
+  { id:7,  title:"Wednesday",         genre:"Horror",   year:2022, rating:"91%", seasons:"2 Seasons", desc:"Smart, sarcastic and a little dead inside, Wednesday Addams investigates a murder spree at Nevermore Academy.", tags:["Dark Comedy","Supernatural","Teen"], thumb:"https://images.unsplash.com/photo-1508361001413-7a9dca21d08a?w=400&q=70", banner:"https://images.unsplash.com/photo-1508361001413-7a9dca21d08a?w=800&q=80" },
+  { id:8,  title:"Ozark",             genre:"Thriller", year:2022, rating:"94%", seasons:"4 Seasons", desc:"A financial adviser drags his family from Chicago to the Missouri Ozarks, where he must launder money for a drug cartel.", tags:["Dark","Crime","Tense"], thumb:"https://images.unsplash.com/photo-1494523374-8e0cad9d7fcf?w=400&q=70", banner:"https://images.unsplash.com/photo-1494523374-8e0cad9d7fcf?w=800&q=80" },
+  { id:9,  title:"The Witcher",       genre:"Action",   year:2023, rating:"87%", seasons:"3 Seasons", desc:"Geralt of Rivia, a solitary monster hunter, struggles to find his place in a world where people often prove more wicked than beasts.", tags:["Fantasy","Epic","Adventure"], thumb:"https://images.unsplash.com/photo-1612066473428-fb6833a0d855?w=400&q=70", banner:"https://images.unsplash.com/photo-1612066473428-fb6833a0d855?w=800&q=80" },
+  { id:10, title:"Emily in Paris",    genre:"Comedy",   year:2023, rating:"82%", seasons:"4 Seasons", desc:"Emily, an ambitious American marketing exec, unexpectedly lands her dream job in Paris and navigates love, work, and culture clashes.", tags:["Fun","Stylish","Feel-good"], thumb:"https://images.unsplash.com/photo-1502602898657-3e91760cbb34?w=400&q=70", banner:"https://images.unsplash.com/photo-1502602898657-3e91760cbb34?w=800&q=80" },
+  { id:11, title:"Black Mirror",      genre:"Sci-Fi",   year:2023, rating:"90%", seasons:"6 Seasons", desc:"An anthology series exploring a twisted, high-tech multiverse where humanity's greatest innovations collide with its worst instincts.", tags:["Dystopian","Thought-provoking","Dark"], thumb:"https://images.unsplash.com/photo-1511447333015-45b65e60f6d5?w=400&q=70", banner:"https://images.unsplash.com/photo-1511447333015-45b65e60f6d5?w=800&q=80" },
+  { id:12, title:"YOU",               genre:"Thriller", year:2023, rating:"89%", seasons:"4 Seasons", desc:"A dangerously charming, intensely obsessive young man goes to extreme measures to insert himself into the lives of those he becomes fixated on.", tags:["Psychological","Gripping","Dark"], thumb:"https://images.unsplash.com/photo-1509281373149-e957c6296406?w=400&q=70", banner:"https://images.unsplash.com/photo-1509281373149-e957c6296406?w=800&q=80" },
+  { id:13, title:"Never Have I Ever", genre:"Comedy",   year:2023, rating:"86%", seasons:"4 Seasons", desc:"A coming-of-age story about the complicated life of a modern-day first-generation Indian American teenager.", tags:["Relatable","Funny","Heartwarming"], thumb:"https://images.unsplash.com/photo-1523050854058-8df90110c9f1?w=400&q=70", banner:"https://images.unsplash.com/photo-1523050854058-8df90110c9f1?w=800&q=80" },
+  { id:14, title:"The Haunting of Hill House", genre:"Horror", year:2018, rating:"92%", seasons:"1 Season", desc:"A family confronts haunting memories of their old home and the terrifying events that drove them from it.", tags:["Scary","Emotional","Atmospheric"], thumb:"https://images.unsplash.com/photo-1509248961158-e54f6934749c?w=400&q=70", banner:"https://images.unsplash.com/photo-1509248961158-e54f6934749c?w=800&q=80" },
+  { id:15, title:"Peaky Blinders",    genre:"Drama",    year:2022, rating:"96%", seasons:"6 Seasons", desc:"A gangster family epic set in 1919 Birmingham, England; centered on a gang who sew razor blades in the peaks of their caps.", tags:["Gritty","Stylish","Powerful"], thumb:"https://images.unsplash.com/photo-1574267432553-4b4628081c31?w=400&q=70", banner:"https://images.unsplash.com/photo-1574267432553-4b4628081c31?w=800&q=80" },
+  { id:16, title:"Virgin River",      genre:"Romance",  year:2023, rating:"84%", seasons:"5 Seasons", desc:"A nurse practitioner moves from LA to a remote California town expecting to start fresh, but discovers that small-town life isn't what she'd imagined.", tags:["Warm","Romantic","Drama"], thumb:"https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=400&q=70", banner:"https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=800&q=80" },
+];
+
+const rows = [
+  { title:"🔥 Trending Now",      filter: m => true },
+  { title:"🎬 Action & Thriller",  filter: m => ["Action","Thriller"].includes(m.genre) },
+  { title:"😂 Comedy",             filter: m => m.genre === "Comedy" },
+  { title:"💕 Romance",            filter: m => m.genre === "Romance" },
+  { title:"👻 Horror & Sci-Fi",    filter: m => ["Horror","Sci-Fi"].includes(m.genre) },
+  { title:"🏆 Top Rated",          filter: m => parseInt(m.rating) >= 90 },
+];
+
+// ── CARD HTML ──
+function cardHTML(m) {
+  return `
+    <div class="card" onclick="openModal(movies.find(x=>x.id===${m.id}))">
+      <img src="${m.thumb}" alt="${m.title}" loading="lazy"/>
+      <div class="play-icon">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="#000"><path d="M5 3l14 9-14 9V3z"/></svg>
+      </div>
+      <div class="card-overlay">
+        <span class="card-genre">${m.genre}</span>
+        <div class="card-title">${m.title}</div>
+        <div class="card-meta">${m.rating} · ${m.year}</div>
+      </div>
+    </div>`;
+}
+
+// ── BUILD ROWS ──
+function buildRows(genreFilter = "All") {
+  const container = document.getElementById("rowsContainer");
+  container.innerHTML = "";
+  rows.forEach(row => {
+    const filtered = movies.filter(row.filter).filter(
+      m => genreFilter === "All" || m.genre === genreFilter
+    );
+    if (!filtered.length) return;
+    const div = document.createElement("div");
+    div.className = "row";
+    div.innerHTML = `<div class="row-title">${row.title}</div>
+      <div class="cards-track">${filtered.map(cardHTML).join("")}</div>`;
+    container.appendChild(div);
+  });
+}
+buildRows();
+
+// ── FILTER TABS ──
+document.getElementById("filterTabs").addEventListener("click", e => {
+  const tab = e.target.closest(".tab");
+  if (!tab) return;
+  document.querySelectorAll(".tab").forEach(t => t.classList.remove("active"));
+  tab.classList.add("active");
+  currentGenre = tab.dataset.genre;
+
+  // If search is open, re-run search with new genre
+  if (document.getElementById("searchInput").value.trim()) {
+    runSearch();
+  } else {
+    buildRows(currentGenre);
+  }
+});
+let currentGenre = "All";
+
+// ── SEARCH ──
+const searchInput = document.getElementById("searchInput");
+const searchToggle = document.getElementById("searchToggle");
+const searchWrap   = document.getElementById("searchWrap");
+
+searchToggle.addEventListener("click", () => {
+  searchInput.classList.toggle("open");
+  searchWrap.classList.toggle("open");
+  if (searchInput.classList.contains("open")) searchInput.focus();
+  else { searchInput.value = ""; clearSearch(); }
+});
+
+searchInput.addEventListener("input", () => {
+  if (searchInput.value.trim()) runSearch();
+  else clearSearch();
+});
+
+function runSearch() {
+  const q = searchInput.value.trim().toLowerCase();
+  const genre = currentGenre;
+  const results = movies.filter(m => {
+    const matchText = m.title.toLowerCase().includes(q) ||
+      m.desc.toLowerCase().includes(q) ||
+      m.tags.some(t => t.toLowerCase().includes(q));
+    const matchGenre = genre === "All" || m.genre === genre;
+    return matchText && matchGenre;
+  });
+
+  document.getElementById("searchSection").style.display = "block";
+  document.getElementById("rowsContainer").style.display = "none";
+  document.getElementById("searchLabel").textContent =
+    `${results.length} result${results.length !== 1 ? "s" : ""} for "${searchInput.value.trim()}"`;
+  document.getElementById("searchGrid").innerHTML = results.map(cardHTML).join("");
+  document.getElementById("noResults").style.display = results.length ? "none" : "block";
+}
+
+function clearSearch() {
+  document.getElementById("searchSection").style.display = "none";
+  document.getElementById("rowsContainer").style.display = "block";
+  buildRows(currentGenre);
+}
+
+// ── MODAL ──
+function openModal(m) {
+  if (!m) return;
+  document.getElementById("modalBanner").src = m.banner;
+  document.getElementById("modalTitle").textContent = m.title;
+  document.getElementById("modalMeta").innerHTML =
+    `<span class="match">${m.rating} Match</span><span>${m.year}</span><span>${m.seasons}</span><span>${m.genre}</span>`;
+  document.getElementById("modalDesc").textContent = m.desc;
+  document.getElementById("modalTags").innerHTML =
+    m.tags.map(t => `<span class="modal-tag">${t}</span>`).join("");
+  document.getElementById("modalOverlay").classList.add("show");
+  document.body.style.overflow = "hidden";
+}
+function closeModal(e) {
+  if (e.target === document.getElementById("modalOverlay")) closeModalDirect();
+}
+function closeModalDirect() {
+  document.getElementById("modalOverlay").classList.remove("show");
+  document.body.style.overflow = "";
+}
+document.addEventListener("keydown", e => { if (e.key === "Escape") closeModalDirect(); });
+
+// ── NAVBAR SCROLL ──
+window.addEventListener("scroll", () => {
+  document.getElementById("navbar").classList.toggle("scrolled", window.scrollY > 20);
+});
+</script>
+</body>
+</html>
